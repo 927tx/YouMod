@@ -169,7 +169,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          rel() { gh release download --repo "$1" --pattern "$2" --output "${{ github.workspace }}/$3"; }
+         
+          rel() {
+            echo "Downloading $3 from $1 (pattern: $2)"
+            gh release download --repo "$1" --pattern "$2" --output "${{ github.workspace }}/$3"
+          }
+
           apt() {
             curl -fsSL "$1/Packages" | awk -v p="$2" '
               /^Package:/ {pk=$2} /^Version:/ {v=$2} /^Architecture:/ {ar=$2}
@@ -193,7 +198,8 @@ jobs:
           [ "${{ inputs.volboost }}" = true ] && rel irum0320/VolumeBoostYT '*_iphoneos-arm64.deb' volboostyt.deb
           [ "${{ inputs.minimalnav }}" = true ] && rel TributeOne/MinimalNav '*-rootless.deb' minimalnav.deb
           [ "${{ inputs.iosgridview }}" = true ] && rel TributeOne/IOSGridView '*-rootless.deb' iosgridview.deb
-          gh release download nightly --repo "${{ github.repository }}" --pattern '*_iphoneos-arm64.deb' --output youmod.deb
+          gh release download nightly --repo Tonwalter888/YouMod --pattern '*_iphoneos-arm64.deb' --output youmod.deb
+
           echo "YOUMOD_VERSION=$(dpkg-deb -f youmod.deb Version)" >> $GITHUB_ENV
           ls -l ${{ github.workspace }}/*.deb
 
